@@ -23,6 +23,22 @@ on `/version`, and `UP` on `/actuator/health/readiness` and `/liveness` (not pub
 Rollout: merge the junit and coverage Jenkinsfile only after kvm-server's Jenkins has the `junit` and
 `coverage` plugins (its acceptance run green); without them the build fails.
 
+## Code and layout
+
+It is a test app for the platform's delivery loop, not a product; keep it minimal. Stack: Java 25, the JDK's
+`com.sun.net.httpserver` (no framework), JUnit 6, JaCoCo, Maven (Spotless with google-java-format formats the
+Java code on every build). The image is built from `eclipse-temurin:25-jre` (pinned by digest) and runs as uid 65532.
+
+- `src/main/java/demo/App.java`: the routes `/`, `/version` and `/actuator/health/{readiness,liveness}`;
+  `src/test/java/demo/AppTest.java` starts the server on a free port.
+- `Jenkinsfile` is kvm-server's `docs/examples/app-repo/Jenkinsfile` (Version and Release stages on master;
+  branches push nothing); `tests/jenkinsfile.sh` checks it statically.
+- `k8s/` is the template's Deployment (`app`) and Service (`api`), no Ingress; Image Updater sets the release tag.
+- `acceptance/namespace/` is a Namespace manifest the platform must refuse (used by kvm-server's
+  `tests/acceptance/apps-namespace-releases.sh`).
+
+Rules: test first; the owner merges.
+
 ## Open items
 
 Open work is tracked in [docs/todo.md](docs/todo.md).
