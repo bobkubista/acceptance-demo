@@ -13,21 +13,22 @@ This repository is the worked example of an app on the kvm-server platform. To b
 
 ## How it is delivered
 
-1. A push reaches Jenkins (GitHub webhook). Every branch builds and tests (`mvn verify`); Jenkins shows the JUnit
-   results and the JaCoCo coverage of every build, and Maven dependencies come from the Nexus mirror.
+1. A push reaches Jenkins (GitHub webhook). The `Jenkinsfile` only calls the step `appPipeline` of the shared
+   library `jenkins-shared-library` (ADR-0070 in kvm-server); the library owns the stages. Every branch builds and
+   tests (`mvn verify`); Jenkins shows the JUnit results and the JaCoCo coverage of every build, and Maven
+   dependencies come from the Nexus mirror. The build pod is [ci/build-pod.yaml](ci/build-pod.yaml).
 2. On `master` a green build (tests, SonarQube quality gate) is a release
    `<major>.<minor>.<build>`: major.minor from the pom (a `-SNAPSHOT` pom version loses its suffix).
    The image `registry.internal.bobkubista.com/acceptance-demo:<release>` is pushed first,
-   then the Git tag `v<release>`.
+   then the Git tag `v<release>`. A smoke stage then fetches the public site (https://bobkubista.com) and checks
+   for End of the internet. There is no rollout wait yet (no route from Jenkins to `/version`, and the demo pod has no
+   manifest validation containers); the shared library's next version adds the e2e run in `app-test`.
 3. Argo CD runs `k8s/` (manifests in `k8s/base/`) in namespace `apps` as `acceptance-demo-api` / `acceptance-demo-app`;
    Image Updater moves it to the newest release within a few minutes.
 4. Roll back: `./lab.sh rollback acceptance-demo <release>` in kvm-server.
 
 `acceptance/namespace/` and `acceptance/foreign-namespace/` are deliberately forbidden manifests for kvm-server's acceptance test
 (an app may not create a Namespace, nor objects in another namespace). Nothing deploys them on purpose.
-
-Rollout: merge the junit and coverage Jenkinsfile only after kvm-server's Jenkins has the `junit` and
-`coverage` plugins (its acceptance run green); without them the build fails.
 
 ## Code and layout
 
@@ -37,8 +38,9 @@ Java code on every build). The image is built from the Eclipse Temurin JRE image
 
 - `src/main/java/demo/App.java`: the routes `/`, `/version` and `/actuator/health/{readiness,liveness}`;
   `src/test/java/demo/AppTest.java` starts the server on a free port.
-- `Jenkinsfile` is kvm-server's `docs/examples/app-repo/Jenkinsfile` (Version and Release stages on master;
-  branches push nothing); `tests/jenkinsfile.sh` checks it statically.
+- `Jenkinsfile` calls the shared library step `appPipeline` (Version and Release on master; branches push nothing);
+  `ci/build-pod.yaml` is the Maven build pod merged into the platform's `buildkit` template;
+  `tests/jenkinsfile.sh` checks both statically.
 - `k8s/base/` is the template's Deployment (`app`) and Service (`api`), no Ingress; `k8s/kustomization.yaml` (production) and `k8s/app-test/` (test overlay with its own Ingress) build on it; Image Updater sets the tag on the Application.
 - `acceptance/namespace/` is a Namespace manifest the platform must refuse (used by kvm-server's
   `tests/acceptance/apps-namespace-releases.sh`).

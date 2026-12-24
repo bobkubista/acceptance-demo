@@ -2,4 +2,4 @@
 
 Open items for acceptance-demo.
 
-- [ ] merge the junit and coverage Jenkinsfile once kvm-server's Jenkins has the coverage plugin
+- [ ] when the shared library adds the e2e stage (`app-test`), enable it in the Jenkinsfile and replace the smoke override with `smoke: skip('e2e covers it')` (the library needs smoke or e2e)
