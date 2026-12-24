@@ -5,6 +5,12 @@ The smallest app that exercises the kvm-server delivery loop (ADR-0028 in
 End of the internet on `/` (public on https://bobkubista.com, ADR-0030 in kvm-server), `acceptance-demo <release>`
 on `/version`, and `UP` on `/actuator/health/readiness` and `/liveness` (not public).
 
+## Onboarding
+
+This repository is the worked example of an app on the kvm-server platform. To build your own app, follow
+[building-apps.md](https://github.com/bobkubista/kvm-server/blob/master/docs/guides/building-apps.md) in kvm-server
+(Jenkinsfile, Dockerfile, `k8s/`, release and Argo CD wiring) and copy what you need from here.
+
 ## How it is delivered
 
 1. A push reaches Jenkins (GitHub webhook). Every branch builds and tests (`mvn verify`); Jenkins shows the JUnit
