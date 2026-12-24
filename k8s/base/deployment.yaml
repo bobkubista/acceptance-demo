@@ -7,8 +7,7 @@ metadata:
   labels:
     app: app
 spec:
-  replicas: 1
-  # No second pod during a rollout: the apps share a 1Gi quota of memory requests
+  # No replicas here: the HPA (hpa.yaml) owns the count. No second pod during a rollout: the apps share a quota of memory requests
   strategy:
     type: RollingUpdate
     rollingUpdate: {maxSurge: 0, maxUnavailable: 1}

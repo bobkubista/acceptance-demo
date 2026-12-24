@@ -1,0 +1,14 @@
+# yamllint for the Kustomize manifests (Jenkins stage "Validate manifests"; run: yamllint -c .yamllint k8s).
+# The manifests use flow mappings with inner spaces ({ a: b }) and long explanatory comment lines.
+extends: default
+rules:
+  line-length: disable
+  document-start: disable
+  braces:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: disable
+  truthy:
+    check-keys: false
