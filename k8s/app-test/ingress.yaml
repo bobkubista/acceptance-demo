@@ -1,0 +1,18 @@
+# The base has no Ingress (production reaches the app through the public site entry, ADR-0030 in kvm-server).
+# The e2e suite needs one: LAN only, no public-site entry.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: traefik
+  # No secretName: Traefik serves its default certificate, the platform's wildcard (ADR-0023 in kvm-server).
+  tls:
+    - hosts: [acceptance-demo-test.internal.bobkubista.com]
+  rules:
+    - host: acceptance-demo-test.internal.bobkubista.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: api, port: {number: 8080}}}

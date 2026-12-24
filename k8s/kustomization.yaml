@@ -1,10 +1,11 @@
 # Argo CD deploys this into namespace 'apps' as acceptance-demo-api / acceptance-demo-app
 # (ADR-0028 in kvm-server). No Ingress: the acceptance test talks to it inside the cluster.
+# The manifests live in base/ so that app-test/ can reuse them (kustomize rejects an overlay
+# inside the folder of the base it builds on).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - deployment.yaml
-  - service.yaml
+  - base
 images:
   # Image Updater sets the newest release X.Y.Z (every green master build is one)
   - name: registry.internal.bobkubista.com/acceptance-demo

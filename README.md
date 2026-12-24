@@ -13,7 +13,7 @@ on `/version`, and `UP` on `/actuator/health/readiness` and `/liveness` (not pub
    `<major>.<minor>.<build>`: major.minor from the pom (`1.0.0-SNAPSHOT` gives `1.0.<build>`).
    The image `registry.internal.bobkubista.com/acceptance-demo:<release>` is pushed first,
    then the Git tag `v<release>`.
-3. Argo CD runs `k8s/` in namespace `apps` as `acceptance-demo-api` / `acceptance-demo-app`;
+3. Argo CD runs `k8s/` (manifests in `k8s/base/`) in namespace `apps` as `acceptance-demo-api` / `acceptance-demo-app`;
    Image Updater moves it to the newest release within a few minutes.
 4. Roll back: `./lab.sh rollback acceptance-demo <release>` in kvm-server.
 
@@ -22,6 +22,20 @@ on `/version`, and `UP` on `/actuator/health/readiness` and `/liveness` (not pub
 
 Rollout: merge the junit and coverage Jenkinsfile only after kvm-server's Jenkins has the `junit` and
 `coverage` plugins (its acceptance run green); without them the build fails.
+
+## End-to-end test and app-test
+
+`e2e/` is a separate Maven module with one Cucumber scenario (`@smoke`): `/` shows End of the internet, over plain
+HTTP, no browser ([ADR-0001](docs/adr/0001-e2e-plain-http-and-app-test-overlay.md)). It runs against a deployed
+instance, base URL from `APP_URL`; the root `mvn verify` does not run it.
+
+```bash
+APP_URL=https://acceptance-demo-test.internal.bobkubista.com mvn -B -ntp -f e2e/pom.xml verify
+# locally: java -jar target/acceptance-demo.jar &  APP_URL=http://localhost:8080 mvn -f e2e/pom.xml verify
+```
+
+`k8s/app-test/` is the overlay for kvm-server's namespace `app-test` (ADR-0071 there): same app, plus an Ingress
+for `acceptance-demo-test.internal.bobkubista.com` (LAN only).
 
 ## Open items
 
