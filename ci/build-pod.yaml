@@ -13,3 +13,46 @@ spec:
           cpu: 250m
         limits:
           memory: 1Gi
+    # 'Validate manifests' (kubeconform, yamllint; alpine/k8s bundles kubectl, kustomize and kubeconform; uid 1000 like jnlp).
+    # Pinned by tag and digest, Renovate moves them. Copied from the former kvm-server example, 2026-12-24.
+    - name: kubeconform
+      image: alpine/k8s:1.36.6@sha256:d9cb78be55e6e47c54e8a77bbf35ef87e98e5a03fbe5db7654d28bb78cc7d57e
+      command: ["cat"]
+      tty: true
+      env:
+        - name: HOME
+          value: /tmp
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          memory: 32Mi
+          cpu: 10m
+        limits:
+          memory: 128Mi
+    - name: yamllint
+      image: pipelinecomponents/yamllint:0.35.9@sha256:3e9eb9bef568b904d9222e9174a1490f4e015aef3d61e7d3e56f60035e517b79
+      command: ["cat"]
+      tty: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
+      resources:
+        requests:
+          memory: 16Mi
+          cpu: 10m
+        limits:
+          memory: 64Mi
