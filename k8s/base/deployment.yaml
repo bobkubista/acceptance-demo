@@ -11,7 +11,7 @@ spec:
   # No second pod during a rollout: the apps share a 1Gi quota of memory requests
   strategy:
     type: RollingUpdate
-    rollingUpdate: { maxSurge: 0, maxUnavailable: 1 }
+    rollingUpdate: {maxSurge: 0, maxUnavailable: 1}
   selector:
     matchLabels:
       app: app
@@ -23,7 +23,7 @@ spec:
       # Fits Pod Security 'restricted' (namespace apps enforces 'baseline', warns on 'restricted')
       securityContext:
         runAsNonRoot: true
-        seccompProfile: { type: RuntimeDefault }
+        seccompProfile: {type: RuntimeDefault}
       containers:
         - name: app
           image: registry.internal.bobkubista.com/acceptance-demo   # the release tag comes from Image Updater
@@ -31,20 +31,20 @@ spec:
             - containerPort: 8080
           resources:
             # All apps share namespace 'apps' with a quota of 1Gi memory requests (ADR-0028)
-            requests: { memory: 96Mi, cpu: 20m }
-            limits: { memory: 160Mi }
+            requests: {memory: 96Mi, cpu: 20m}
+            limits: {memory: 160Mi}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
-            capabilities: { drop: [ALL] }
+            capabilities: {drop: [ALL]}
           volumeMounts:
-            - { name: tmp, mountPath: /tmp }   # the JVM and most frameworks write temp files
+            - {name: tmp, mountPath: /tmp}   # the JVM and most frameworks write temp files
           readinessProbe:
-            httpGet: { path: /actuator/health/readiness, port: 8080 }
+            httpGet: {path: /actuator/health/readiness, port: 8080}
             initialDelaySeconds: 3
           livenessProbe:
-            httpGet: { path: /actuator/health/liveness, port: 8080 }
+            httpGet: {path: /actuator/health/liveness, port: 8080}
             initialDelaySeconds: 10
       volumes:
         - name: tmp
-          emptyDir: { sizeLimit: 64Mi }
+          emptyDir: {sizeLimit: 64Mi}
