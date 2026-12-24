@@ -1,4 +1,4 @@
-# yamllint for the Kustomize manifests (Jenkins stage "Validate manifests", once the Jenkinsfile no longer skips the stage; run: yamllint -c .yamllint k8s).
+# yamllint for the Kustomize manifests (Jenkins stage "Validate manifests"; run: yamllint -c .yamllint k8s).
 # The manifests use flow mappings with inner spaces ({ a: b }) and long explanatory comment lines.
 extends: default
 rules:

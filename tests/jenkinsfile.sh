@@ -10,7 +10,7 @@ check() { if [[ -f "$3" ]] && grep -Pzoq "$2" "$3"; then echo "PASS  $1"; else e
 check "loads the shared library" "@Library\\('jenkins-shared-library'\\) _" "$f"
 check "calls appPipeline(" "appPipeline\\(" "$f"
 check "appName is acceptance-demo" "appName: 'acceptance-demo'" "$f"
-check "validateManifests is skipped" "validateManifests: skip\\(" "$f"
+if grep -q 'validateManifests' "$f"; then echo "FAIL  validateManifests runs (not skipped: the build pod has kubeconform and yamllint)"; FAILED=1; else echo "PASS  validateManifests runs (not skipped)"; fi
 check "waitForRollout is skipped" "waitForRollout: skip\\(" "$f"
 check "smoke stage curls the public site" "smoke: \\{ cfg -> sh 'curl -fsS \"\\\$APP_URL/\" \\| grep -q \"End of the internet\"' \\}" "$f"
 check "appUrl is the public site" "appUrl: 'https://bobkubista.com'" "$f"
