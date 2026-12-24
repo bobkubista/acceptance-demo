@@ -28,5 +28,9 @@ scenario there. The house rule is that e2e tests drive a real browser when the a
 - The suite runs against any deployed instance: `APP_URL=https://... mvn -f e2e/pom.xml verify`
   (`-Dcucumber.filter.tags='@smoke or @regression'` to change the filter; default `@smoke`).
 - Reports: `e2e/target/cucumber/cucumber.{json,html}`, failsafe XML for Jenkins' `junit` step.
-- Image Updater for production still edits the `images` block of `k8s/kustomization.yaml`; for `app-test`
-  it edits `k8s/app-test/kustomization.yaml`.
+- Image Updater uses write-back-method `argocd` for both Applications: it sets a kustomize image override on the
+  Application and writes nothing to git. The `images` blocks only name the image and its initial tag (`0.0.0`,
+  and `0.0.0-test` in the overlay).
+- A tag filter that matches no scenario must not give a green build: the `AtLeastOneScenarioPlugin` fails the
+  run when no scenario was executed. `e2e/tests/zero-scenarios.sh` checks that behaviour.
+- A path prefix in `APP_URL` is kept (the request goes to `APP_URL` itself).

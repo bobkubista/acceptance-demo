@@ -23,7 +23,7 @@ public class HomePageSteps {
   public void aVisitorRequestsTheHomePage() throws IOException, InterruptedException {
     response =
         client.send(
-            HttpRequest.newBuilder(baseUrl().resolve("/"))
+            HttpRequest.newBuilder(baseUrl())
                 .timeout(Duration.ofSeconds(10))
                 .GET()
                 .build(),
@@ -36,12 +36,12 @@ public class HomePageSteps {
     assertTrue(response.body().contains(text), "page does not contain '" + text + "'");
   }
 
-  /** {@code APP_URL} env, or the {@code app.url} system property; never a default host. */
+  /** {@code APP_URL} env (a path prefix is kept), or the {@code app.url} system property; never a default host. */
   static URI baseUrl() {
     String url = System.getProperty("app.url", System.getenv("APP_URL"));
     if (url == null || url.isBlank()) {
       throw new IllegalStateException("set APP_URL (or -Dapp.url) to the deployed app's base URL");
     }
-    return URI.create(url.endsWith("/") ? url : url + "/");
+    return URI.create(url);
   }
 }

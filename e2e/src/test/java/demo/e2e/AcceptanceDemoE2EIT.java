@@ -19,5 +19,6 @@ import org.junit.platform.suite.api.Suite;
 @ConfigurationParameter(
     key = PLUGIN_PROPERTY_NAME,
     value =
-        "pretty,summary,json:target/cucumber/cucumber.json,html:target/cucumber/cucumber.html")
+        "pretty,summary,json:target/cucumber/cucumber.json,html:target/cucumber/cucumber.html,"
+            + "demo.e2e.AtLeastOneScenarioPlugin")
 class AcceptanceDemoE2EIT {}

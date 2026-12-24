@@ -9,4 +9,4 @@ resources:
   - ingress.yaml
 images:
   - name: registry.internal.bobkubista.com/acceptance-demo
-    newTag: 0.0.0
+    newTag: 0.0.0-test

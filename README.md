@@ -27,7 +27,7 @@ Rollout: merge the junit and coverage Jenkinsfile only after kvm-server's Jenkin
 
 `e2e/` is a separate Maven module with one Cucumber scenario (`@smoke`): `/` shows End of the internet, over plain
 HTTP, no browser ([ADR-0001](docs/adr/0001-e2e-plain-http-and-app-test-overlay.md)). It runs against a deployed
-instance, base URL from `APP_URL`; the root `mvn verify` does not run it.
+instance, base URL from `APP_URL`; the root `mvn verify` does not run it. A filter that matches no scenario fails the build (`e2e/tests/zero-scenarios.sh`).
 
 ```bash
 APP_URL=https://acceptance-demo-test.internal.bobkubista.com mvn -B -ntp -f e2e/pom.xml verify
