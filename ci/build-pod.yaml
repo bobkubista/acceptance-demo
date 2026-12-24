@@ -1,0 +1,15 @@
+# Build pod of the Jenkinsfile (merged into the platform template "buildkit", yamlMergeStrategy merge()).
+# Moved unchanged from the inline yaml of the Jenkinsfile. No YAML anchors or aliases: the Kubernetes plugin's
+# Jackson parser does not resolve them.
+spec:
+  containers:
+    - name: maven
+      image: maven:3.9.16-eclipse-temurin-25
+      command: ["cat"]
+      tty: true
+      resources:
+        requests:
+          memory: 768Mi
+          cpu: 250m
+        limits:
+          memory: 1Gi
