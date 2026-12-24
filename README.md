@@ -1,7 +1,7 @@
 # acceptance-demo
 
 The smallest app that exercises the kvm-server delivery loop (ADR-0028 in
-[kvm-server](https://github.com/bobkubista/kvm-server)): a Java 25 HTTP server with a page saying
+[kvm-server](https://github.com/bobkubista/kvm-server)): a Java HTTP server with a page saying
 End of the internet on `/` (public on https://bobkubista.com, ADR-0030 in kvm-server), `acceptance-demo <release>`
 on `/version`, and `UP` on `/actuator/health/readiness` and `/liveness` (not public).
 
@@ -16,7 +16,7 @@ This repository is the worked example of an app on the kvm-server platform. To b
 1. A push reaches Jenkins (GitHub webhook). Every branch builds and tests (`mvn verify`); Jenkins shows the JUnit
    results and the JaCoCo coverage of every build, and Maven dependencies come from the Nexus mirror.
 2. On `master` a green build (tests, SonarQube quality gate) is a release
-   `<major>.<minor>.<build>`: major.minor from the pom (`1.0.0-SNAPSHOT` gives `1.0.<build>`).
+   `<major>.<minor>.<build>`: major.minor from the pom (a `-SNAPSHOT` pom version loses its suffix).
    The image `registry.internal.bobkubista.com/acceptance-demo:<release>` is pushed first,
    then the Git tag `v<release>`.
 3. Argo CD runs `k8s/` (manifests in `k8s/base/`) in namespace `apps` as `acceptance-demo-api` / `acceptance-demo-app`;
@@ -31,9 +31,9 @@ Rollout: merge the junit and coverage Jenkinsfile only after kvm-server's Jenkin
 
 ## Code and layout
 
-It is a test app for the platform's delivery loop, not a product; keep it minimal. Stack: Java 25, the JDK's
-`com.sun.net.httpserver` (no framework), JUnit 6, JaCoCo, Maven (Spotless with google-java-format formats the
-Java code on every build). The image is built from `eclipse-temurin:25-jre` (pinned by digest) and runs as uid 65532.
+It is a test app for the platform's delivery loop, not a product; keep it minimal. Stack: Java (release set in `pom.xml`), the JDK's
+`com.sun.net.httpserver` (no framework), JUnit, JaCoCo, Maven (Spotless with google-java-format formats the
+Java code on every build). The image is built from the Eclipse Temurin JRE image (pinned by tag and digest in the `Dockerfile`) and runs as uid 65532.
 
 - `src/main/java/demo/App.java`: the routes `/`, `/version` and `/actuator/health/{readiness,liveness}`;
   `src/test/java/demo/AppTest.java` starts the server on a free port.
