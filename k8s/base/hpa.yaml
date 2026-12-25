@@ -1,0 +1,26 @@
+# Autoscaling (kvm-server ADR-0066): metrics-server measures CPU, the HPA adds pods above 80 % of the CPU *request* and removes
+# them again (scale-down waits 5 minutes by default). Min 1, max 3 like every app unless there is a reason.
+# - The Deployment sets resources.requests.cpu (and memory), or the HPA reports <unknown> and never scales.
+# - The Deployment sets no `replicas`: Argo CD would reset what the HPA set.
+# - Quota: the apps-budget (kvm-server ADR-0028) is shared by every app; max 3 x 96Mi = 288Mi of memory requests is a budget review.
+# CPU request: 50m (the HPA acts above 40m average). The first value, 20m, put the threshold at 16m, below the JVM's start-up and
+# probe noise; actual use was not measured (host unreachable 2026-12-24): check `kubectl top pods -n apps` when it is up.
+# Kustomize rewrites scaleTargetRef.name together with the Deployment name (the <repo>- prefix, ADR-0028).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: app
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 80

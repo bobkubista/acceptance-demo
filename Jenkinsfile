@@ -8,7 +8,6 @@ appPipeline(
   // No internal Ingress and no route from build pods to the apps namespace: the public site (ADR-0030) serves only /.
   appUrl: 'https://bobkubista.com',
   stages: [
-    validateManifests: skip('the demo pod has no kubeconform and yamllint containers'),
     waitForRollout: skip('no route to /version from Jenkins; the public site serves only /'),
     // The site is up; it does not prove the new release runs (the e2e module in app-test does, library v2).
     smoke: { cfg -> sh 'curl -fsS "$APP_URL/" | grep -q "End of the internet"' },

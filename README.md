@@ -7,9 +7,11 @@ on `/version`, and `UP` on `/actuator/health/readiness` and `/liveness` (not pub
 
 ## Onboarding
 
-This repository is the worked example of an app on the kvm-server platform. To build your own app, follow
-[building-apps.md](https://github.com/bobkubista/kvm-server/blob/master/docs/guides/building-apps.md) in kvm-server
-(Jenkinsfile, Dockerfile, `k8s/`, release and Argo CD wiring) and copy what you need from here.
+This repository is the platform's one example app (it replaces the former `docs/examples/app-repo/` in kvm-server). To build
+your own app, follow [building-apps.md](https://github.com/bobkubista/kvm-server/blob/master/docs/guides/building-apps.md) in
+kvm-server (Jenkinsfile, Dockerfile, `k8s/`, release and Argo CD wiring), read the
+[jenkins-shared-library README](https://github.com/bobkubista/jenkins-shared-library) for the pipeline settings, and copy
+what you need from here: the Jenkinsfile, `ci/build-pod.yaml`, `Dockerfile`, `k8s/` and `.yamllint`.
 
 ## How it is delivered
 
@@ -41,7 +43,8 @@ Java code on every build). The image is built from the Eclipse Temurin JRE image
 - `Jenkinsfile` calls the shared library step `appPipeline` (Version and Release on master; branches push nothing);
   `ci/build-pod.yaml` is the Maven build pod merged into the platform's `buildkit` template;
   `tests/jenkinsfile.sh` checks both statically.
-- `k8s/base/` is the template's Deployment (`app`) and Service (`api`), no Ingress; `k8s/kustomization.yaml` (production) and `k8s/app-test/` (test overlay with its own Ingress) build on it; Image Updater sets the tag on the Application.
+- `k8s/base/` is the Deployment (`app`), Service (`api`) and HorizontalPodAutoscaler (`hpa.yaml`: min 1, max 3, 80 % of the CPU request; kvm-server ADR-0066; the Deployment sets no `replicas`), no Ingress on purpose (the demo is public, ADR-0030); `k8s/kustomization.yaml` (production) and `k8s/app-test/` (test overlay with its own Ingress) build on it; Image Updater sets the tag on the Application.
+- `tests/k8s-manifests.sh` checks the manifests statically (HPA convention, no Ingress in production, kustomize, kubeconform, yamllint with `.yamllint`).
 - `acceptance/namespace/` is a Namespace manifest the platform must refuse (used by kvm-server's
   `tests/acceptance/apps-namespace-releases.sh`).
 

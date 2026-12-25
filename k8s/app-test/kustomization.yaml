@@ -1,4 +1,4 @@
-# Overlay for namespace app-test (ADR-0071 in kvm-server): the same app (one replica, as the base),
+# Overlay for namespace app-test (ADR-0071 in kvm-server): the same app (same HPA, min 1 pod),
 # its own LAN-only host. Image Updater (github-apps-test) moves the image tag to the newest X.Y.Z-test.
 # 'resources: [../]' of the runbook does not build: kustomize v5 rejects a base folder that contains
 # the overlay ("cycle detected"), hence the manifests live in ../base (ADR-0001).
