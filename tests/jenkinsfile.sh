@@ -16,7 +16,9 @@ check "smoke stage curls the public site" "smoke: \\{ cfg -> sh 'curl -fsS \"\\\
 check "appUrl is the public site" "appUrl: 'https://bobkubista.com'" "$f"
 check "build pod has the maven container" "containers:\\s*\\n\\s*- name: maven\\n" "$pod"
 check "build pod uses a maven image" "image: maven:" "$pod"
+check "maven image is pinned by tag and sha256 digest" "image: maven:[^\\s@]+@sha256:[0-9a-f]{64}\\n" "$pod"
 if grep -q 'pipeline {' "$f"; then echo "FAIL  no inline declarative pipeline"; FAILED=1; else echo "PASS  no inline declarative pipeline"; fi
 if grep -q 'repo.maven.apache.org\|settings.xml' "$f" "$pod" 2>/dev/null; then echo "FAIL  mirror is set by the pod template, not here"; FAILED=1; else echo "PASS  no Maven mirror set here"; fi
+check "renovate updates the digest-pinned images of the build pod" "(?s)ci/build-pod.*sha256" "$root/renovate.json"
 [[ $FAILED == 0 ]] && echo "TEST PASSED" || echo "TEST FAILED"
 exit $FAILED

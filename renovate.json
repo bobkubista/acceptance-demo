@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>bobkubista/renovate-config"],
+  "customManagers": [
+    {
+      "description": "Container images of the Jenkinsfile build pod (digest-pinned: image: name:tag@sha256:...)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^ci/build-pod\\.yaml$/"],
+      "matchStrings": ["image:\\s*(?<depName>[^:\\s@]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}
