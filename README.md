@@ -43,7 +43,7 @@ Java code on every build). The image is built from the Eclipse Temurin JRE image
 - `Jenkinsfile` calls the shared library step `appPipeline` (Version and Release on master; branches push nothing);
   `ci/build-pod.yaml` is the Maven build pod merged into the platform's `buildkit` template;
   `tests/jenkinsfile.sh` checks both statically.
-- `k8s/base/` is the Deployment (`app`), Service (`api`) and HorizontalPodAutoscaler (`hpa.yaml`: min 1, max 3, 80 % of the CPU request; kvm-server ADR-0066; the Deployment sets no `replicas`), no Ingress on purpose (the demo is public, ADR-0030); `k8s/kustomization.yaml` (production) and `k8s/app-test/` (test overlay with its own Ingress) build on it; Image Updater sets the tag on the Application.
+- `k8s/base/` is the Deployment (`app`), Service (`api`) and HorizontalPodAutoscaler (`hpa.yaml`: min 1, max 3, 80 % of the CPU request; kvm-server ADR-0066; the Deployment sets no `replicas`), no Ingress on purpose (the demo is public, ADR-0030); `k8s/kustomization.yaml` (production) builds on it, and the app-test overlay in kvm-server uses `k8s/` (the production set) as its remote base, so changes there also reach app-test; Image Updater sets the tag on the Application.
 - `tests/k8s-manifests.sh` checks the manifests statically (HPA convention, no Ingress in production, kustomize, kubeconform, yamllint with `.yamllint`).
 - `acceptance/namespace/` is a Namespace manifest the platform must refuse (used by kvm-server's
   `tests/acceptance/apps-namespace-releases.sh`).
@@ -61,8 +61,8 @@ APP_URL=https://acceptance-demo-test.internal.bobkubista.com mvn -B -ntp -f e2e/
 # locally: java -jar target/acceptance-demo.jar &  APP_URL=http://localhost:8080 mvn -f e2e/pom.xml verify
 ```
 
-`k8s/app-test/` is the overlay for kvm-server's namespace `app-test` (ADR-0071 there): same app, plus an Ingress
-for `acceptance-demo-test.internal.bobkubista.com` (LAN only).
+The overlay for namespace `app-test` lives in kvm-server (`k8s/app-test/apps/acceptance-demo/`, ADR-0072 there): this
+repo's `k8s/` as a remote base, plus an Ingress for `acceptance-demo-test.internal.bobkubista.com` (LAN only).
 
 ## Open items
 
