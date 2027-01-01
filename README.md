@@ -21,10 +21,11 @@ what you need from here: the Jenkinsfile, `ci/build-pod.yaml`, `Dockerfile`, `k8
    dependencies come from the Nexus mirror. The build pod is [ci/build-pod.yaml](ci/build-pod.yaml).
 2. On `master` a green build (tests, SonarQube quality gate) is a release
    `<major>.<minor>.<build>`: major.minor from the pom (a `-SNAPSHOT` pom version loses its suffix).
-   The image `registry.internal.bobkubista.com/acceptance-demo:<release>` is pushed first,
-   then the Git tag `v<release>`. A smoke stage then fetches the public site (https://bobkubista.com) and checks
-   for End of the internet. There is no rollout wait yet (no route from Jenkins to `/version`, and the demo pod has no
-   manifest validation containers); the shared library's next version adds the e2e run in `app-test`.
+   With library v2 (kvm-server ADR-0071) the image is pushed as `<release>-test` first; the build waits until
+   `app-test` runs it (`/version` says `acceptance-demo <release>`), runs the `e2e/` module against
+   https://acceptance-demo-test.internal.bobkubista.com, and only then adds the tag `<release>` that production follows
+   (promote), then the Git tag `v<release>`. A smoke stage then fetches the public site (https://bobkubista.com) and checks
+   for End of the internet. There is no production rollout wait (no route from Jenkins to the public `/version`).
 3. Argo CD runs `k8s/` (manifests in `k8s/base/`) in namespace `apps` as `acceptance-demo-api` / `acceptance-demo-app`;
    Image Updater moves it to the newest release within a few minutes.
 4. Roll back: `./lab.sh rollback acceptance-demo <release>` in kvm-server.
