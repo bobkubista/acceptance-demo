@@ -1,6 +1,6 @@
 # ADR-0001: End-to-end suite over plain HTTP, and the app-test overlay
 
-Date: 2026-12-24. Status: accepted. Context: kvm-server ADR-0071 (the `app-test` namespace) and
+Date: 2026-12-24. Status: accepted; amended 2027-01-01. Context: kvm-server ADR-0071 (the `app-test` namespace) and
 the handoff `app-test-namespace` D5.
 
 ## Context
@@ -34,3 +34,10 @@ scenario there. The house rule is that e2e tests drive a real browser when the a
 - A tag filter that matches no scenario must not give a green build: the `AtLeastOneScenarioPlugin` fails the
   run when no scenario was executed. `e2e/tests/zero-scenarios.sh` checks that behaviour.
 - A path prefix in `APP_URL` is kept (the request goes to `APP_URL` itself).
+
+## Amendment 2027-01-01
+
+The app-test overlay moved to kvm-server (`k8s/app-test/apps/acceptance-demo/`, kvm-server ADR-0072): it uses this
+repo's `k8s/` as a remote base and adds the Ingress there. `k8s/app-test/` is removed here, together with its
+manifest check. `k8s/base/` stays: the production kustomization builds on it.
+

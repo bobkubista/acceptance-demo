@@ -22,8 +22,6 @@ if command -v kustomize >/dev/null 2>&1; then
   check "production overlay has an HPA and no Ingress" '[[ $prod == *"kind: HorizontalPodAutoscaler"* && $prod != *"kind: Ingress"* ]]'
   if command -v kubeconform >/dev/null 2>&1; then
     check "kubeconform accepts the production overlay" 'printf "%s\n" "$prod" | kubeconform -strict -summary -'
-    test_out=$(kustomize build k8s/app-test 2>&1) || test_out=""
-    check "kubeconform accepts app-test (Ingress needs no CRD)" '[[ -n $test_out ]] && printf "%s\n" "$test_out" | kubeconform -strict -summary -'
   else bad "kubeconform is installed"; fi
 else bad "kustomize is installed"; fi
 if command -v yamllint >/dev/null 2>&1; then
