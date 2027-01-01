@@ -39,5 +39,4 @@ scenario there. The house rule is that e2e tests drive a real browser when the a
 
 The app-test overlay moved to kvm-server (`k8s/app-test/apps/acceptance-demo/`, kvm-server ADR-0072): it uses this
 repo's `k8s/` as a remote base and adds the Ingress there. `k8s/app-test/` is removed here, together with its
-manifest check. `k8s/base/` stays: the production kustomization builds on it.
-
+manifest check. `k8s/base/` stays: the production kustomization builds on it. Its original reason (the in-repo overlay caused a kustomize cycle) is gone; it is kept to avoid churn.
